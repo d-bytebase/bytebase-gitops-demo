@@ -36,4 +36,4 @@ The pull request is the approval here. Bytebase approval applies to changes made
 
 `local/stop.sh` stops everything and keeps the data.
 
-To repeat part 2, run the reset, remove the merged migration from `main` with `[skip ci]` in the commit message, and open a new pull request.
+To repeat part 2, remove the merged migration from `main` with `[skip ci]` in the commit message, run the reset, and open a new pull request.
