@@ -33,7 +33,6 @@ jobs:
           plan=$(jq -r .plan rollout.json)
           echo "plan=$plan" >> "$GITHUB_OUTPUT"
           echo "url=${{ vars.BYTEBASE_URL }}/$plan" >> "$GITHUB_OUTPUT"
-  # Production waits for someone to run it in Bytebase.
   sandbox:
     needs: staging
     runs-on: ubuntu-latest
@@ -49,3 +48,19 @@ jobs:
             --project=projects/billing \
             --plan=${{ needs.staging.outputs.plan }} \
             --target-stage=environments/sandbox
+  # Waits for approval: the production environment has a required reviewer.
+  production:
+    needs: [staging, sandbox]
+    runs-on: ubuntu-latest
+    container: bytebase/bytebase-action:3.26.0
+    environment:
+      name: production
+      url: ${{ vars.BYTEBASE_URL }}/${{ needs.staging.outputs.plan }}
+    steps:
+      - name: Deploy to production
+        run: |
+          bytebase-action rollout \
+            --url=${{ vars.BYTEBASE_URL }} \
+            --project=projects/billing \
+            --plan=${{ needs.staging.outputs.plan }} \
+            --target-stage=environments/prod
