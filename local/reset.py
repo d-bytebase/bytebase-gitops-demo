@@ -1,4 +1,4 @@
-"""Undoes the demo changes in the databases, forgets applied versions, and archives old plans."""
+"""Undoes the demo changes in the databases, forgets applied versions, and archives old plans and releases."""
 import subprocess
 from bb import *
 
@@ -20,3 +20,7 @@ for plan in c.call("GET", "projects/billing/plans?pageSize=100").get("plans", []
     if plan.get("state") == "ACTIVE":
         c.call("PATCH", f"{plan['name']}?updateMask=state", {"name": plan["name"], "state": "DELETED"})
         print("archived", plan["name"])
+for release in c.call("GET", "projects/billing/releases?pageSize=100").get("releases", []):
+    if release.get("state") != "DELETED":
+        c.call("DELETE", release["name"])
+        print("archived", release["name"])
