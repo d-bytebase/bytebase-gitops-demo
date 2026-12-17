@@ -30,7 +30,7 @@ jobs:
             --file-pattern="migrations/*.sql" \
             --target-stage=environments/staging \
             --output=rollout.json
-          plan=$(sed -n 's/.*"plan": *"\([^"]*\)".*/\1/p' rollout.json | head -1)
+          plan=$(jq -r .plan rollout.json)
           echo "plan=$plan" >> "$GITHUB_OUTPUT"
           echo "url=${{ vars.BYTEBASE_URL }}/$plan" >> "$GITHUB_OUTPUT"
   # Production waits for someone to run it in Bytebase.

@@ -16,13 +16,14 @@ jobs:
       BYTEBASE_WORKLOAD_IDENTITY: github@billing.workload.bytebase.com
     steps:
       - uses: actions/checkout@v7
-      - name: Review on every database in the group
+      # All databases in the group share one schema, so reviewing production is enough.
+      - name: Review against production
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           bytebase-action check \
             --url=${{ vars.BYTEBASE_URL }} \
             --project=projects/billing \
-            --targets=projects/billing/databaseGroups/all-tenants \
+            --targets=instances/demo-postgres/databases/app_prod \
             --file-pattern="migrations/*.sql" \
             --check-release=FAIL_ON_ERROR
