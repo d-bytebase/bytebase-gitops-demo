@@ -1,4 +1,6 @@
 """Configures Bytebase for the demo. Safe to rerun. Groups and approval need an Enterprise license."""
+import base64
+import os
 import sys
 from bb import *
 
@@ -87,6 +89,11 @@ c.call("PATCH", "settings/WORKSPACE_PROFILE?updateMask=value.workspace_profile.d
     "name": "settings/WORKSPACE_PROFILE", "value": {"workspaceProfile": {"disallowSignup": True}}})
 
 c.call("PATCH", f"{INSTANCE}?updateMask=activation", {"name": INSTANCE, "activation": True})
+
+# Workspace logo, if local/state/logo.png exists.
+if os.path.exists(f"{HERE}/state/logo.png"):
+    logo = "data:image/png;base64," + base64.b64encode(open(f"{HERE}/state/logo.png", "rb").read()).decode()
+    c.call("PATCH", workspace, {"workspace": {"name": workspace, "logo": logo}, "updateMask": "logo"})
 
 # One group across all three environments. New sandbox databases join it by name.
 group = {"name": f"{PROJECT}/databaseGroups/all-tenants", "title": "All tenants", "databaseExpr": {
