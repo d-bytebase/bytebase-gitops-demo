@@ -1,2 +1,3 @@
 local/.env
 local/state/
+.DS_Store
