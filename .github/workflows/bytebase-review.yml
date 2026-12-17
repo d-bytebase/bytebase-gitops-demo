@@ -1,0 +1,28 @@
+name: SQL review
+on:
+  pull_request:
+    branches: [main]
+    paths: ["migrations/*.sql"]
+jobs:
+  sql-review:
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    container:
+      image: bytebase/bytebase-action:3.26.0
+    env:
+      BYTEBASE_WORKLOAD_IDENTITY: github@billing.workload.bytebase.com
+    steps:
+      - uses: actions/checkout@v7
+      - name: Review on every database in the group
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bytebase-action check \
+            --url=${{ vars.BYTEBASE_URL }} \
+            --project=projects/billing \
+            --targets=projects/billing/databaseGroups/all-tenants \
+            --file-pattern="migrations/*.sql" \
+            --check-release=FAIL_ON_ERROR

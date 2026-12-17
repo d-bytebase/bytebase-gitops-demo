@@ -1,0 +1,26 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+    paths: ["migrations/*.sql"]
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    container:
+      image: bytebase/bytebase-action:3.26.0
+    env:
+      BYTEBASE_WORKLOAD_IDENTITY: github@billing.workload.bytebase.com
+    steps:
+      - uses: actions/checkout@v7
+      # Deploys staging, then sandbox. Production waits for someone to run it in Bytebase.
+      - name: Deploy staging and sandbox
+        run: |
+          bytebase-action rollout \
+            --url=${{ vars.BYTEBASE_URL }} \
+            --project=projects/billing \
+            --targets=projects/billing/databaseGroups/all-tenants \
+            --file-pattern="migrations/*.sql" \
+            --target-stage=environments/sandbox
