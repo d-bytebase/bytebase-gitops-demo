@@ -27,8 +27,8 @@ Sign in at http://localhost:8080 as `dev@example.com` or `dba@example.com`. The 
 
 1. Show the open pull request. SQL review fails: the index would block writes.
 2. Edit the file to `CREATE INDEX CONCURRENTLY ...`. The review passes.
-3. Merge. Under Actions, the Deploy run shows staging, then sandbox.
-4. Click the sandbox link to open the plan in Bytebase. As dba, click "Run · Production".
+3. Merge. Under Actions, the Deploy run shows staging, sandbox and production. Production waits.
+4. Click "Review deployments", tick production, and approve. Each environment links to its plan in Bytebase.
 
 The pull request is the approval here. Bytebase approval applies to changes made in Bytebase.
 
