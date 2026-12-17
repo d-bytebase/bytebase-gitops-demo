@@ -60,7 +60,7 @@ for db in c.call("GET", f"{INSTANCE}/databases?pageSize=100").get("databases", [
 
 # SQL review: the two rules the demo shows.
 review = {"name": "reviewConfigs/billing", "title": "Billing review", "enabled": True, "rules": [
-    {"type": "STATEMENT_DISALLOW_ADD_NOT_NULL", "level": "ERROR", "engine": "POSTGRES"},
+    {"type": "STATEMENT_ADD_FOREIGN_KEY_NOT_VALID", "level": "ERROR", "engine": "POSTGRES"},
     {"type": "INDEX_CREATE_CONCURRENTLY", "level": "ERROR", "engine": "POSTGRES"}]}
 if "error" in c.call("GET", review["name"], ok=MISSING):
     c.call("POST", "reviewConfigs", review)
