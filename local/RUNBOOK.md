@@ -23,6 +23,19 @@ Sign in at http://localhost:8080 as `dev@example.com` or `dba@example.com`. The 
 5. As dba: Review > Approve > Submit. Staging and the four sandboxes deploy on their own.
 6. Production waits. Click "Run · Production".
 
+### Data change, ready to approve
+
+"Raise line items to the $2.00 minimum" is an update on production, already submitted by dev.
+
+1. As dba: My Issues > open it. Click "P1" under Checks: the update touches about 5,000 rows, over the 1,000-row limit. This is a warning, so it does not block.
+2. Review > Approve > Submit, then "Run · Production".
+
+After it has run, the reset restores the data and archives the plan. Create it again as dev on `app_prod`:
+
+```sql
+UPDATE line_items SET amount_cents = 200 WHERE amount_cents < 200;
+```
+
 ## Part 2: change made in GitHub
 
 1. Show the open pull request. SQL review fails: the index would block writes.

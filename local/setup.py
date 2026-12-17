@@ -60,10 +60,11 @@ for db in c.call("GET", f"{INSTANCE}/databases?pageSize=100").get("databases", [
         c.call("PATCH", f"{db['name']}?updateMask=project,environment", {
             "name": db["name"], "project": PROJECT, "environment": f"environments/{env}"})
 
-# SQL review: the two rules the demo shows.
+# SQL review: the three rules the demo shows.
 review = {"name": "reviewConfigs/billing", "title": "Billing review", "enabled": True, "rules": [
     {"type": "STATEMENT_ADD_FOREIGN_KEY_NOT_VALID", "level": "ERROR", "engine": "POSTGRES"},
-    {"type": "INDEX_CREATE_CONCURRENTLY", "level": "ERROR", "engine": "POSTGRES"}]}
+    {"type": "INDEX_CREATE_CONCURRENTLY", "level": "ERROR", "engine": "POSTGRES"},
+    {"type": "STATEMENT_AFFECTED_ROW_LIMIT", "level": "WARNING", "engine": "POSTGRES", "numberPayload": {"number": 1000}}]}
 if "error" in c.call("GET", review["name"], ok=MISSING):
     c.call("POST", "reviewConfigs", review)
 c.call("PATCH", f"{review['name']}?updateMask=rules,enabled", review)
